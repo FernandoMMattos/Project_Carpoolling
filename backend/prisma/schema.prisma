@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                     String        @id @default(cuid())
+  full_name              String
+  gender                 String?
+  gender_preference      String?
+  email                  String        @unique
+  password               String
+  whatsapp               String
+  registration           String        @unique
+  course                 String
+  semester               Int
+  neighborhood           String
+  accepted_neighborhoods String[]
+  schedules              Schedule[]
+  interactions_sent      Interaction[] @relation("sender")
+  interactions_received  Interaction[] @relation("receiver")
+  created_at             DateTime      @default(now())
+}
+
+model Schedule {
+  id                 String    @id @default(cuid())
+  user               User      @relation(fields: [user_id], references: [id])
+  user_id            String
+  day_of_week        DayOfWeek
+  role               Role
+  departure_time     String
+  return_time        String
+  departure_time_alt String?
+  return_time_alt    String?
+  biweekly_parity    String?
+
+  @@index([user_id])
+  @@index([day_of_week, role])
+}
+
+model Interaction {
+  id          String   @id @default(cuid())
+  sender      User     @relation("sender", fields: [sender_id], references: [id])
+  sender_id   String
+  receiver    User     @relation("receiver", fields: [receiver_id], references: [id])
+  receiver_id String
+  clicked_at  DateTime @default(now())
+}
+
+enum Role {
+  DRIVER
+  PASSENGER
+}
+
+enum DayOfWeek {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+}
